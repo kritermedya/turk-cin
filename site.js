@@ -1,0 +1,97 @@
+const html=document.documentElement;
+const motion=matchMedia('(prefers-reduced-motion: reduce)');
+const prefersDark=matchMedia('(prefers-color-scheme: dark)');
+const storage={
+  get(key,session=false){try{return (session?sessionStorage:localStorage).getItem(key);}catch{return null;}},
+  set(key,value,session=false){try{(session?sessionStorage:localStorage).setItem(key,value);}catch{}}
+};
+const themeButtons=[...document.querySelectorAll('[data-theme-choice]')];
+function theme(value){
+  html.dataset.theme=value;
+  for(const button of themeButtons)button.setAttribute('aria-pressed',String(button.dataset.themeChoice===value));
+}
+theme(storage.get('vakif-theme')||(prefersDark.matches?'dark':'light'));
+for(const button of themeButtons)button.addEventListener('click',()=>{
+  theme(button.dataset.themeChoice);
+  storage.set('vakif-theme',button.dataset.themeChoice);
+});
+const menuButton=document.querySelector('.mobile-toggle');
+const nav=document.getElementById('navigation');
+function menu(open){
+  nav.toggleAttribute('data-open',open);
+  menuButton.setAttribute('aria-expanded',String(open));
+}
+menuButton?.addEventListener('click',()=>menu(!nav.hasAttribute('data-open')));
+document.addEventListener('keydown',event=>{
+  if(event.key!=='Escape')return;
+  const dropdown=document.activeElement?.closest('details[open]');
+  if(dropdown){
+    dropdown.open=false;
+    dropdown.querySelector('summary').focus();
+  } else if(nav?.hasAttribute('data-open')){
+    menu(false);
+    menuButton.focus();
+  }
+});
+const template=document.getElementById('opening');
+if(template&&!motion.matches&&!storage.get('vakif-opening',true)){
+  storage.set('vakif-opening','1',true);
+  const intro=template.content.firstElementChild.cloneNode(true);
+  const page=document.getElementById('page');
+  const skip=intro.querySelector('.skip');
+  let timeout;
+  function finish(focus=false){
+    if(!intro.isConnected)return;
+    clearTimeout(timeout);
+    document.removeEventListener('keydown',escape);
+    motion.removeEventListener('change',onMotion);
+    intro.remove();
+    page.inert=false;
+    if(focus||document.activeElement===document.body)document.getElementById('main').focus({preventScroll:true});
+  }
+  function escape(event){if(event.key==='Escape')finish(true);}
+  function onMotion(event){if(event.matches)finish(true);}
+  page.inert=true;
+  document.body.append(intro);
+  skip.focus({preventScroll:true});
+  skip.addEventListener('click',()=>finish(true));
+  document.addEventListener('keydown',escape);
+  motion.addEventListener('change',onMotion);
+  intro.addEventListener('animationend',event=>{
+    if(event.target===intro&&event.animationName==='exit')finish(true);
+  });
+  timeout=setTimeout(()=>finish(true),3200);
+}
+for(const slider of document.querySelectorAll('[data-slider]')){
+  const slides=[...slider.querySelectorAll('.hero-slide')];
+  let active=0;
+  for(const button of slider.querySelectorAll('[data-slide]'))button.addEventListener('click',()=>{
+    slides[active].hidden=true;
+    active=(active+Number(button.dataset.slide)+slides.length)%slides.length;
+    slides[active].hidden=false;
+  });
+}
+for(const gallery of document.querySelectorAll('[data-gallery]')){
+  const buttons=[...gallery.querySelectorAll('[data-photo]')];
+  const dialog=gallery.querySelector('dialog');
+  let active=0;
+  function show(index){
+    active=(index+buttons.length)%buttons.length;
+    const thumb=buttons[active].querySelector('img');
+    const large=dialog.querySelector('img');
+    large.src=thumb.src;
+    large.alt=thumb.alt;
+    dialog.querySelector('figcaption').textContent=(active+1)+' / '+buttons.length+(thumb.alt?' · '+thumb.alt:'');
+  }
+  for(const button of buttons)button.addEventListener('click',()=>{
+    show(Number(button.dataset.photo));
+    dialog.showModal();
+  });
+  dialog.querySelector('[data-close]').onclick=()=>dialog.close();
+  dialog.querySelector('[data-prev]').onclick=()=>show(active-1);
+  dialog.querySelector('[data-next]').onclick=()=>show(active+1);
+  dialog.addEventListener('keydown',event=>{
+    if(event.key==='ArrowLeft')show(active-1);
+    if(event.key==='ArrowRight')show(active+1);
+  });
+}

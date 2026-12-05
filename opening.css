@@ -1,0 +1,24 @@
+.intro { position: fixed; inset: 0; display: grid; place-items: center; overflow: hidden; background: radial-gradient(ellipse at 42% 33%, #cf222e, #a20919 55%, #6a0611); color: #fff4df; animation: exit .65s cubic-bezier(.72,0,.2,1) 2.15s both; }
+.intro[hidden] { display: none; }
+.frame { position: absolute; inset: clamp(14px,3vw,42px); border: 1px solid #eec48060; pointer-events: none; animation: fade .4s both; }
+.identity { width: min(90vw,680px); text-align: center; position: relative; z-index: 1; }
+.emblem { display: block; width: clamp(100px,14vw,173px); margin: 0 auto 1.45rem; overflow: visible; fill: none; stroke: #f4cb85; stroke-width: 2.4; }
+.emblem * { stroke-dasharray: 1; stroke-dashoffset: 1; animation: draw .94s cubic-bezier(.28,.57,.3,1) forwards; }
+.emblem .grid { animation-delay: .19s; }
+.name { margin: 0; font: 500 clamp(27px,5vw,62px)/1.02 var(--font); letter-spacing: .018em; text-wrap: balance; animation: arise .65s .42s both; }
+.rule { height: 1px; background: #edc382; width: 80px; margin: 1rem auto .85rem; animation: line .5s .7s both; }
+.tagline { margin: 0; font: 400 clamp(12px,1.35vw,17px) var(--font); letter-spacing: .045em; animation: arise .52s .82s both; }
+.branch { position: absolute; width: clamp(240px,48vw,750px); left: -4%; bottom: -3%; animation: blossom .95s .47s both; pointer-events: none; }
+.skip { position: absolute; bottom: clamp(25px,5vw,65px); right: clamp(25px,5vw,65px); background: #790a15; border: 1px solid #e9bd7b; color: #fff3dc; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes arise { from { opacity: 0; transform: translateY(11px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes line { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes blossom { from { opacity: 0; transform: translate(-3%,6%); } to { opacity: 1; transform: none; } }
+@keyframes exit { from { clip-path: inset(0 0 0 0); } to { clip-path: inset(0 0 100% 0); } }
+@media (prefers-reduced-motion: reduce) {
+  .intro, .frame, .emblem *, .name, .rule, .tagline, .branch { animation: none; }
+  .emblem * { stroke-dashoffset: 0; }
+}
+
+.intro{z-index:100}.name,.tagline{font-family:var(--font)}
