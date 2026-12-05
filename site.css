@@ -11,7 +11,7 @@ img{max-width:100%;display:block}
 button,input,textarea,select{font:inherit}
 button,summary{cursor:pointer}
 a{color:inherit;text-decoration:none}
-a:hover{text-decoration:underline;text-underline-offset:.25em}
+a:hover{text-decoration:none}
 :focus-visible{outline:2px solid #ca8a23;outline-offset:4px}
 main:focus{outline:none}
 svg{width:1.3em;height:1.3em;vertical-align:middle}
@@ -48,7 +48,7 @@ header::after{position:absolute;content:"";right:0;top:0;bottom:0;width:100px;ba
 .mark{width:82px;height:auto;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:2.3}
 .navigation nav{display:flex;gap:clamp(13px,2vw,32px);align-items:center;font-weight:500;font-size:1rem}
 .navigation nav>a,.nav-dropdown>summary{position:relative;padding:12px 1px;white-space:nowrap}
-.navigation .active::before{content:"";position:absolute;height:3px;bottom:4px;left:0;right:0;background:#edba69}
+.navigation .active{color:#ffe0a3}
 .mobile-toggle{display:none}
 .hero{position:relative}
 .hero-slide{display:grid;grid-template-columns:42fr 58fr;min-height:440px;background:#990f1c}
@@ -98,7 +98,7 @@ footer{background:#780d18;color:var(--ivory);border-top:3px solid var(--gold);pa
 .article h1,.admin-main h1{font-size:clamp(2rem,4.2vw,3.25rem);line-height:1.12;color:var(--accent);margin:10px 0 18px}
 .article h2,.admin-main h2{margin-block:18px 12px}
 .article p,.admin-main p{margin-bottom:12px}
-.article .back,.article a:not(.card a),.admin-main a:not(.cta){color:var(--accent);text-decoration:underline;text-underline-offset:.18em}
+.article .back,.article a:not(.card a),.admin-main a:not(.cta){color:var(--accent)}
 .article a.cta{color:var(--ivory)}
 .article-image{max-height:560px;object-fit:contain;width:auto;border-radius:8px;margin-block:20px}
 .prose,.lead{max-width:78ch}
@@ -131,5 +131,49 @@ textarea{resize:vertical}
 .panel-card{display:block}
 .preserve{white-space:pre-wrap;overflow-wrap:anywhere}
 @media(max-width:1050px){.navigation nav{gap:13px;font-size:.91rem}.brand .mark{width:60px}.hero-copy{padding-right:22px}.work-fields article{gap:13px}}
-@media(max-width:900px){.wrap{width:calc(100% - 36px)}.navigation{min-height:65px}.mobile-toggle{display:block}.navigation nav{display:none;position:absolute;top:100%;left:0;right:0;background:#8e1320;padding:14px 18px;border-bottom:1px solid var(--gold)}.navigation nav[data-open]{display:grid;grid-template-columns:1fr 1fr;align-items:start}.nav-dropdown>div{position:static;background:#f8ecd8;color:#33181a}.hero-copy{padding-left:24px}.work-fields svg{font-size:2.1rem}}
+@media(max-width:1024px){.wrap{width:calc(100% - 36px)}.navigation{min-height:65px}.mobile-toggle{display:block}.navigation nav{display:none;position:absolute;top:100%;left:0;right:0;background:#8e1320;padding:14px 18px;border-bottom:1px solid var(--gold)}.navigation nav[data-open]{display:grid;grid-template-columns:1fr 1fr;align-items:start}.nav-dropdown>div{position:static;background:#f8ecd8;color:#33181a}.hero-copy{padding-left:24px}.work-fields svg{font-size:2.1rem}}
 @media(max-width:700px){.top-inner{gap:5px}.controls{gap:7px}.controls>span{display:none}.socials a{padding:0 6px}.socials svg{width:16px;height:16px}.theme button{padding:4px 6px}.hero-slide{grid-template-columns:1fr;min-height:0}.hero-copy{min-height:310px;padding:26px 20px 66px}.hero picture{aspect-ratio:16/9}.cards,.work-fields{grid-template-columns:1fr}.work-fields article{border-right:0;border-bottom:1px solid var(--line);padding:12px 0}.section-heading{gap:9px}.section-heading a{font-size:.82rem}.president-inner{gap:16px}.president-inner img{width:92px}.president h2{font-size:1.35rem}.form-grid{grid-template-columns:1fr}.records li{flex-direction:column}}
+
+/* Reserve space for translated labels and animate without changing layout. */
+.top:has(.language[open]){position:relative;z-index:5}
+.brand,.navigation nav a,.nav-dropdown>summary,.language a,.socials a,.cta,.foot-links a{transition:color .18s ease,transform .2s ease,background-color .18s ease}
+.nav-dropdown>summary::after,.language summary::after{transition:transform .2s ease}
+.nav-dropdown[open]>summary::after,.language[open] summary::after{transform:translateY(1px) rotate(225deg)}
+.nav-dropdown[open]>div,.language[open]>div{animation:disclosure-in .22s ease-out both}
+.card{transition:transform .24s ease,box-shadow .24s ease}
+.card-image{transition:filter .24s ease}
+@keyframes disclosure-in{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+@media(hover:hover) and (pointer:fine){
+  .brand:hover,.navigation nav>a:hover,.nav-dropdown>summary:hover,.socials a:hover,.cta:hover,.foot-links a:hover{transform:scale(1.035)}
+  .navigation nav>a:hover,.nav-dropdown>summary:hover,.socials a:hover,.foot-links a:hover{color:#ffe0a3}
+  .nav-dropdown>div a:hover,.language a:hover{background:var(--paper);transform:scale(1.025)}
+  .card:hover{transform:translateY(-3px) scale(1.012);box-shadow:0 8px 22px #3010131f}
+  .card:hover .card-image{filter:brightness(1.04)}
+}
+@media(max-width:1024px){
+  .navigation{gap:10px}
+  .mobile-toggle{min-height:44px;flex:none}
+  #navigation[data-open]{display:grid;gap:3px 12px;align-items:start;max-height:calc(100dvh - 114px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 10px 22px #30101330;animation:disclosure-in .23s ease-out both}
+  #navigation>a,#navigation summary,#navigation .nav-dropdown a{display:flex;align-items:center;min-height:44px;padding:9px 10px;white-space:normal;overflow-wrap:anywhere}
+  #navigation summary::after{flex:none}
+  #navigation>a,#navigation .nav-dropdown{min-width:0}
+  .brand{min-width:0;overflow-wrap:anywhere}
+  .brand img{max-width:min(110px,28vw);object-fit:contain}
+}
+@media(max-width:520px){
+  #navigation[data-open]{grid-template-columns:1fr}
+  .top-inner{flex-wrap:wrap}
+  .navigation .mark{width:46px}
+  .brand{gap:8px}
+  .brand>span{padding-left:8px}
+  .section-heading{flex-wrap:wrap}
+  .section-heading span{min-width:10px}
+  .section-heading a{white-space:normal}
+  .president-inner{align-items:flex-start}
+  .hero h1,.hero h2,.article h1,.card h3{overflow-wrap:anywhere}
+  .theme button,.language summary{min-height:36px}
+}
+@media(prefers-reduced-motion:reduce){
+  .brand,#navigation[data-open],.navigation nav a,.nav-dropdown>summary,.language summary,.nav-dropdown>summary::after,.language summary::after,.nav-dropdown[open]>div,.language[open]>div,.language a,.socials a,.cta,.foot-links a,.card,.card-image{animation:none;transition:none}
+  .brand:hover,.navigation nav a:hover,.nav-dropdown>summary:hover,.language a:hover,.socials a:hover,.cta:hover,.foot-links a:hover,.card:hover{transform:none}
+}

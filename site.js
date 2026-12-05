@@ -17,11 +17,27 @@ for(const button of themeButtons)button.addEventListener('click',()=>{
 });
 const menuButton=document.querySelector('.mobile-toggle');
 const nav=document.getElementById('navigation');
+const mobileNav=matchMedia('(max-width: 1024px)');
+const disclosures=[...document.querySelectorAll('.nav-dropdown, .language')];
 function menu(open){
   nav.toggleAttribute('data-open',open);
   menuButton.setAttribute('aria-expanded',String(open));
+  if(!open)for(const dropdown of disclosures)if(nav.contains(dropdown))dropdown.open=false;
 }
 menuButton?.addEventListener('click',()=>menu(!nav.hasAttribute('data-open')));
+mobileNav.addEventListener('change',()=>{
+  if(!nav||!menuButton)return;
+  const focusInside=nav.contains(document.activeElement);
+  menu(false);
+  if(focusInside&&mobileNav.matches)menuButton.focus();
+});
+for(const dropdown of disclosures)dropdown.addEventListener('toggle',()=>{
+  if(dropdown.open)for(const other of disclosures)if(other!==dropdown)other.open=false;
+});
+document.addEventListener('click',event=>{
+  for(const dropdown of disclosures)if(!dropdown.contains(event.target))dropdown.open=false;
+  if(nav?.hasAttribute('data-open')&&!nav.contains(event.target)&&!menuButton.contains(event.target))menu(false);
+});
 document.addEventListener('keydown',event=>{
   if(event.key!=='Escape')return;
   const dropdown=document.activeElement?.closest('details[open]');
