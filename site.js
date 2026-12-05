@@ -50,8 +50,8 @@ document.addEventListener('keydown',event=>{
   }
 });
 const template=document.getElementById('opening');
-if(template&&!motion.matches&&!storage.get('vakif-opening',true)){
-  storage.set('vakif-opening','1',true);
+if(template&&!motion.matches&&!storage.get('vakif-opening-plum',true)){
+  storage.set('vakif-opening-plum','1',true);
   const intro=template.content.firstElementChild.cloneNode(true);
   const page=document.getElementById('page');
   let timeout;
