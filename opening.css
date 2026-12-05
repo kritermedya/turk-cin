@@ -8,8 +8,7 @@
 .name { margin: 0; font: 500 clamp(27px,5vw,62px)/1.02 var(--font); letter-spacing: .018em; text-wrap: balance; animation: arise .65s .42s both; }
 .rule { height: 1px; background: #edc382; width: 80px; margin: 1rem auto .85rem; animation: line .5s .7s both; }
 .tagline { margin: 0; font: 400 clamp(12px,1.35vw,17px) var(--font); letter-spacing: .045em; animation: arise .52s .82s both; }
-.branch { position: absolute; width: clamp(240px,48vw,750px); left: -4%; bottom: -3%; animation: blossom .95s .47s both; pointer-events: none; }
-.skip { position: absolute; bottom: clamp(25px,5vw,65px); right: clamp(25px,5vw,65px); background: #790a15; border: 1px solid #e9bd7b; color: #fff3dc; }
+.branch { position: absolute; width: clamp(270px,53vw,790px); left: -4%; bottom: -1%; animation: blossom 1.1s .28s both; pointer-events: none; }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 @keyframes arise { from { opacity: 0; transform: translateY(11px); } to { opacity: 1; transform: translateY(0); } }
 @keyframes fade { from { opacity: 0; } to { opacity: 1; } }
@@ -22,3 +21,5 @@
 }
 
 .intro{z-index:100}.name,.tagline{font-family:var(--font)}
+
+@media(max-width:520px){.intro .branch{width:min(78vw,360px);left:-10px;bottom:1%}}

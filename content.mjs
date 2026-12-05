@@ -15,6 +15,16 @@ export const config = {
     summary:'Türkiye ile Çin arasında kültür, bilim ve ekonomi alanlarında karşılıklı anlayışı, iş birliğini ve sürdürülebilir dostluğu geliştirmeyi amaçlıyoruz.',
     summaryZh:'我们致力于促进土耳其和中国在文化、科学及经济领域的相互理解、合作与长久友谊。',
     image:'/dostluk.webp', mobile:'', alt:'Türk ve Çin bayraklarının yer aldığı temsili salon', href:'/biz-kimiz', active:true
+  },{
+    title:'Kültürle yakınlaşan iki ülke',zh:'以文化增进两国友谊',
+    summary:'Türkiye ve Çin’in kültürel mirasını tanıtan etkinliklerle karşılıklı anlayışı güçlendiriyoruz.',
+    summaryZh:'我们通过介绍土耳其和中国文化遗产的活动增进相互了解。',
+    image:cdn+'2026/03/foto-galeri-6-1.png',alt:'Shandong’dan dostlarla buluşma',href:'/galeri',button:'Fotoğraf Galerisi →',buttonZh:'浏览相册 →',active:true
+  },{
+    title:'Diyalogdan iş birliğine',zh:'从对话走向合作',
+    summary:'Kurumlar ve iş dünyası arasında yeni iş birliği fırsatları için diyalog kuruyoruz.',
+    summaryZh:'我们促进机构与商界之间的对话，拓展新的合作机会。',
+    image:cdn+'2026/11/whatsapp-image-2026-11-25-at-150327.jpeg',alt:'Pekin Hizmet Ticareti Derneği ziyareti',href:'/faaliyetler',button:'Faaliyetleri Gör →',buttonZh:'查看活动 →',active:true
   }], fields:[
     ['Bilim','Akademik iş birliği ve ortak araştırmalarla bilgi paylaşımını destekliyoruz.','科学','推动学术合作、联合研究与知识交流。'],
     ['Ekonomi','İş dünyası arasında diyalog ve yeni iş birliği fırsatları geliştiriyoruz.','经济','促进商界对话，拓展合作机会。'],

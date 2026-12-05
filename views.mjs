@@ -71,10 +71,16 @@ export function render({path,zh,items,settings:s,origin,filters=new URLSearchPar
   let title='',body='',summary='',og='',status=200;
   if(path==='/'&&!preview) {
     const slides=s.slides.filter(slide=>slide.active);
-    body='<section class="hero" data-slider aria-label="'+t('Vakıf tanıtımı','基金会简介')+'">'+slides.map((slide,i)=>{
-      const image=safe(slide.image), mobile=safe(slide.mobile);
-      return '<div class="hero-slide"'+(i?' hidden':'')+'><div class="hero-copy">'+(i?'<h2>':'<h1>')+e(t(slide.title,slide.zh||slide.title))+(i?'</h2>':'</h1>')+'<div class="gold-line"></div><p>'+e(t(slide.summary,slide.summaryZh||slide.summary))+'</p>'+link(slide.href,t(slide.button||'Vakfı Tanıyın  →',slide.buttonZh||'了解基金会  →'),'cta light')+decoration('hero'+i)+'</div><picture>'+(mobile?'<source media="(max-width: 700px)" srcset="'+e(mobile)+'">':'')+picture(image,slide.alt||'',i?'loading="lazy"':'fetchpriority="high"')+'</picture></div>';
-    }).join('')+(slides.length>1?'<div class="slider-buttons"><button type="button" data-slide="-1" aria-label="'+t('Önceki slayt','上一张')+'">←</button><button type="button" data-slide="1" aria-label="'+t('Sonraki slayt','下一张')+'">→</button></div>':'')+'</section>';
+    const copies=slides.map((slide,i)=>{
+      const heading=i?'h2':'h1';
+      return '<div class="hero-message"'+(i?' inert':' data-current')+'><'+heading+'>'+e(t(slide.title,slide.zh||slide.title))+'</'+heading+'><div class="gold-line"></div><p>'+e(t(slide.summary,slide.summaryZh||slide.summary))+'</p>'+link(slide.href,t(slide.button||'Vakfı Tanıyın  →',slide.buttonZh||'了解基金会  →'),'cta light')+'</div>';
+    }).join('');
+    const images=slides.map((slide,i)=>{
+      const mobile=safe(slide.mobile);
+      return '<picture'+(i?' inert':' data-current')+'>'+(mobile?'<source media="(max-width: 700px)" srcset="'+e(mobile)+'">':'')+picture(slide.image,slide.alt||'',i?'decoding="async"':'fetchpriority="high"')+'</picture>';
+    }).join('');
+    body='<section class="hero" data-slider aria-label="'+t('Vakıf tanıtımı','基金会简介')+'"><div class="hero-slide"><div class="hero-copy"><div class="hero-messages">'+copies+'</div>'+decoration('hero')+'</div><div class="hero-media">'+images+'</div></div>'+
+      (slides.length>1?'<div class="slider-buttons"><button type="button" data-slide="-1" aria-label="'+t('Önceki slayt','上一张')+'">←</button><button type="button" data-rotation aria-pressed="false" aria-label="'+t('Otomatik geçişi duraklat','暂停自动播放')+'">❚❚</button><button type="button" data-slide="1" aria-label="'+t('Sonraki slayt','下一张')+'">→</button></div>':'')+'</section>';
     if(!slides.length)body='<section class="wrap module"><h1>'+e(localized)+'</h1></section>';
     body+='<section class="wrap work-fields" aria-label="'+t('Çalışma alanları','工作领域')+'">'+s.fields.map(([a,b,c,d],i)=>'<article>'+icon(['science','economy','culture'][i%3])+'<div><h2>'+e(t(a,c||a))+'</h2><p>'+e(t(b,d||b))+'</p></div></article>').join('')+'</section>';
     for(const kind of s.modules) {
@@ -130,7 +136,7 @@ export function render({path,zh,items,settings:s,origin,filters=new URLSearchPar
   const translated=!item||!!item.zh&&(!item.body||!!item.bodyZh)&&(!item.summary||!!item.summaryZh);
   const canonical=origin+(zh&&translated?'/zh':'')+path;
   const alt=status!==200||preview?'':'<link rel="alternate" hreflang="tr" href="'+e(origin+path)+'">'+(translated?'<link rel="alternate" hreflang="zh-Hans" href="'+e(origin+'/zh'+path)+'">':'');
-  const intro=path==='/'&&!preview?'<template id="opening">'+opening.replace('Vakfın açılış animasyonu',t('Vakfın açılış animasyonu','基金会开场动画')).replace('Türkiye Çin<br>Dostluk Vakfı',t('Türkiye Çin<br>Dostluk Vakfı','土耳其中国友好基金会')).replace('Türkiye ve Çin arasında kalıcı dostluk',t('Türkiye ve Çin arasında kalıcı dostluk','携手共建土中持久友谊')).replace('Animasyonu geç',t('Animasyonu geç','跳过动画'))+'</template>':'';
+  const intro=path==='/'&&!preview?'<template id="opening">'+opening.replace('Vakfın açılış animasyonu',t('Vakfın açılış animasyonu','基金会开场动画')).replace('Türkiye Çin<br>Dostluk Vakfı',t('Türkiye Çin<br>Dostluk Vakfı','土耳其中国友好基金会')).replace('Türkiye ve Çin arasında kalıcı dostluk',t('Türkiye ve Çin arasında kalıcı dostluk','携手共建土中持久友谊'))+'</template>':'';
   const html=shell({name:localized,title:item?.seoTitle||title,summary,canonical,alt,og:absolute(og,origin),zh,noindex:!!preview||status!==200,body:'<div id="page">'+header+'<main id="main" tabindex="-1">'+body+'</main>'+footer+'</div>'+intro});
   return {html,status};
 }

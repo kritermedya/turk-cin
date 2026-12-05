@@ -177,3 +177,15 @@ textarea{resize:vertical}
   .brand,#navigation[data-open],.navigation nav a,.nav-dropdown>summary,.language summary,.nav-dropdown>summary::after,.language summary::after,.nav-dropdown[open]>div,.language[open]>div,.language a,.socials a,.cta,.foot-links a,.card,.card-image{animation:none;transition:none}
   .brand:hover,.navigation nav a:hover,.nav-dropdown>summary:hover,.language a:hover,.socials a:hover,.cta:hover,.foot-links a:hover,.card:hover{transform:none}
 }
+
+/* The red panel and its ornament stay in place between slides. */
+.hero-messages{display:grid;width:100%;align-items:center}
+.hero-message{grid-area:1/1;min-width:0;opacity:0;visibility:hidden;transform:translateY(-8px);transition:opacity .22s ease,transform .28s ease,visibility .28s}
+.hero-message[data-current]{opacity:1;visibility:visible;transform:translateY(0);transition:opacity .48s .12s ease,transform .48s .12s ease,visibility 0s}
+.hero-media{position:relative;overflow:hidden;background:#4e2e22}
+.hero-media picture{position:absolute;inset:0;opacity:0;visibility:hidden;transform:scale(1.035);transition:opacity .72s ease,transform .85s ease,visibility .72s}
+.hero-media picture[data-current]{opacity:1;visibility:visible;transform:scale(1);transition:opacity .72s ease,transform .85s ease,visibility 0s}
+.hero-media picture img{object-position:center}
+.slider-buttons button{min-width:44px;min-height:44px}
+@media(max-width:700px){.hero-media{aspect-ratio:16/9}.slider-buttons{right:12px;bottom:12px}}
+@media(prefers-reduced-motion:reduce){.hero-message,.hero-message[data-current],.hero-media picture,.hero-media picture[data-current]{transition:none;transform:none}}

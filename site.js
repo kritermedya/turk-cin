@@ -54,7 +54,6 @@ if(template&&!motion.matches&&!storage.get('vakif-opening',true)){
   storage.set('vakif-opening','1',true);
   const intro=template.content.firstElementChild.cloneNode(true);
   const page=document.getElementById('page');
-  const skip=intro.querySelector('.skip');
   let timeout;
   function finish(focus=false){
     if(!intro.isConnected)return;
@@ -69,8 +68,6 @@ if(template&&!motion.matches&&!storage.get('vakif-opening',true)){
   function onMotion(event){if(event.matches)finish(true);}
   page.inert=true;
   document.body.append(intro);
-  skip.focus({preventScroll:true});
-  skip.addEventListener('click',()=>finish(true));
   document.addEventListener('keydown',escape);
   motion.addEventListener('change',onMotion);
   intro.addEventListener('animationend',event=>{
@@ -79,13 +76,45 @@ if(template&&!motion.matches&&!storage.get('vakif-opening',true)){
   timeout=setTimeout(()=>finish(true),3200);
 }
 for(const slider of document.querySelectorAll('[data-slider]')){
-  const slides=[...slider.querySelectorAll('.hero-slide')];
-  let active=0;
-  for(const button of slider.querySelectorAll('[data-slide]'))button.addEventListener('click',()=>{
-    slides[active].hidden=true;
-    active=(active+Number(button.dataset.slide)+slides.length)%slides.length;
-    slides[active].hidden=false;
-  });
+  const messages=[...slider.querySelectorAll('.hero-message')];
+  const images=[...slider.querySelectorAll('.hero-media picture')];
+  const rotation=slider.querySelector('[data-rotation]');
+  if(!rotation)continue;
+
+  let active=0, timer;
+  let paused=motion.matches, hovering=false, focused=false;
+  function schedule(){
+    clearTimeout(timer);
+    if(!paused&&!hovering&&!focused&&!document.hidden)timer=setTimeout(()=>show(1),6500);
+  }
+  function show(step){
+    const previous=active;
+    active=(active+step+messages.length)%messages.length;
+    for(const layers of [messages,images]){
+      layers[previous].removeAttribute('data-current');
+      layers[previous].inert=true;
+      layers[active].setAttribute('data-current','');
+      layers[active].inert=false;
+    }
+    schedule();
+  }
+  function setPaused(value){
+    paused=value;
+    rotation.setAttribute('aria-pressed',String(paused));
+    rotation.textContent=paused?'▶':'❚❚';
+    schedule();
+  }
+  for(const button of slider.querySelectorAll('[data-slide]')){
+    button.addEventListener('click',()=>show(Number(button.dataset.slide)));
+  }
+  rotation.addEventListener('click',()=>setPaused(!paused));
+  slider.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){hovering=true;schedule();}});
+  slider.addEventListener('pointerleave',()=>{hovering=false;schedule();});
+  slider.addEventListener('focusin',()=>{focused=true;schedule();});
+  slider.addEventListener('focusout',event=>{focused=slider.contains(event.relatedTarget);schedule();});
+  document.addEventListener('visibilitychange',schedule);
+  motion.addEventListener('change',event=>setPaused(event.matches));
+  setPaused(paused);
 }
 for(const gallery of document.querySelectorAll('[data-gallery]')){
   const buttons=[...gallery.querySelectorAll('[data-photo]')];
