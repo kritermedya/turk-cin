@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stdin, stderr } from 'node:process';
 import { config, kinds, seed } from './content.mjs';
-import { render, admin, editor, e, safe } from './views.mjs';
+import { camptonFiles, publicStyles, render, admin, editor, e, safe } from './views.mjs';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
 const data = resolve(process.env.DATA_DIR || join(root,'data'));
@@ -55,8 +55,8 @@ if(process.argv[2]==='user') {
   process.exit(0);
 }
 const cookie=(value,age)=>'session='+value+'; Path=/panel; HttpOnly; SameSite=Strict; Max-Age='+age+(secure?'; Secure':'');
-const files = new Map(Object.entries({'site.css':'text/css','opening.css':'text/css','site.js':'text/javascript','dostluk.webp':'image/webp'}));
-for(const weight of ['regular','medium','semibold','bold']) files.set('campton-'+weight+'.woff2','font/woff2');
+const files = new Map(Object.entries({'site.css':'text/css','opening.css':'text/css','site.js':'text/javascript','dostluk.webp':'image/webp','vakif-ornaments.svg':'image/svg+xml','vakif-flags.svg':'image/svg+xml','vakif-logo.png':'image/png','vakif-galeri.jpg':'image/jpeg','vakif-ziyaret-cin.jpg':'image/jpeg','vakif-ziyaret-pekin.jpg':'image/jpeg','vakif-pekin-temaslari.jpg':'image/jpeg'}));
+for(const file of camptonFiles) files.set(file,'font/woff2');
 const mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif'};
 const content = ()=>all('SELECT * FROM records').map(row=>({...JSON.parse(row.json),id:row.id}));
 const currentConfig=()=>({...config,...JSON.parse(get('SELECT json FROM settings WHERE id=1').json)});
@@ -152,7 +152,7 @@ async function panel(req,res,url,path,items,settings) {
         !['menu','footer'].every(key=>edited[key].every(row=>Array.isArray(row)&&(!row[3]||Array.isArray(row[3])&&row[3].every(Array.isArray))))) fail(400,'Ayarların alan yapısı geçersiz.');
       run('UPDATE settings SET json=? WHERE id=1',JSON.stringify(edited));return redirect(res,path);
     }
-    return page('<h1>Site ayarları</h1><p>Menüler, sosyal profiller, iletişim, slaytlar ve modüller. Modülleri sıralamak için modules dizisini düzenleyin.</p><form method="post"><label>Ayarlar<textarea name="settings" rows="26" required>'+e(JSON.stringify(settings,null,2))+'</textarea></label><button>Kaydet</button></form><form action="/panel/medya" method="post" enctype="multipart/form-data"><label>Logo ve slayt görselleri<input type="file" name="files" accept="image/png,image/jpeg,image/webp,image/gif" multiple required></label><button>Adresleri oluştur</button></form>');
+    return page('<h1>Site ayarları</h1><p>Menüler, sosyal profiller, iletişim, slaytlar ve modüller. Modülleri sıralamak için modules dizisini düzenleyin. Doğrulanmış sayaçları statistics alanına {label, zh, value}, iş birliklerini partners alanına {name, zh, logo, href} nesneleri olarak ekleyin.</p><form method="post"><label>Ayarlar<textarea name="settings" rows="26" required>'+e(JSON.stringify(settings,null,2))+'</textarea></label><button>Kaydet</button></form><form action="/panel/medya" method="post" enctype="multipart/form-data"><label>Logo ve slayt görselleri<input type="file" name="files" accept="image/png,image/jpeg,image/webp,image/gif" multiple required></label><button>Adresleri oluştur</button></form>');
   }
   if(path==='/panel/medya'&&req.method==='POST') {
     const fields=await form(req,25_000_000);const urls=await upload(fields.getAll('files'));
@@ -218,7 +218,7 @@ const server=createServer(async(req,res)=>{
     const asset=path.slice(1);
     const media=path.match(/^\/medya\/([a-f0-9]{64})\.(png|jpg|webp|gif)$/);
     if(req.method==='GET'&&(files.has(asset)||media)) {
-      let bytes;try {bytes=readFileSync(media?join(data,'media',media[1]+'.'+media[2]):join(root,asset));} catch {fail(404,'Dosya bulunamadı.');}
+      let bytes;try {bytes=asset==='site.css'?publicStyles():readFileSync(media?join(data,'media',media[1]+'.'+media[2]):join(root,asset));} catch {fail(404,'Dosya bulunamadı.');}
       res.setHeader('Cache-Control',media?'public, max-age=31536000, immutable':'public, max-age=3600');
       return send(res,bytes,200,media?mime[media[2]]:files.get(asset));
     }

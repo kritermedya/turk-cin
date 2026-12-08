@@ -1,6 +1,6 @@
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { config, seed, kinds } from './content.mjs';
-import { e, render } from './views.mjs';
+import { camptonFiles, e, publicStyles, render } from './views.mjs';
 
 const output = new URL('./dist/', import.meta.url);
 const origin = new URL(process.env.SITE_URL || 'https://turk-cin.vercel.app').origin;
@@ -9,7 +9,7 @@ const items = seed.map((item, index) => ({ status: 'published', ...item, id: ind
 const detailPath = ({ kind, slug }) => kind === 'sayfa' ? '/' + slug : '/' + kind + '/' + slug;
 const archives = Object.keys(kinds).filter(kind => !['sayfa', 'kategoriler'].includes(kind));
 const paths = new Set(['/', '/iletisim', ...archives.map(kind => '/' + kind), ...items.map(detailPath)]);
-const settings = { ...config, footer: config.footer.filter(([path]) => paths.has(path)) };
+const settings = { ...config, sitemap:true, footer: config.footer.filter(([path]) => paths.has(path)) };
 const sitemap = [];
 
 function write(name, content) {
@@ -20,9 +20,11 @@ function write(name, content) {
 
 rmSync(output, { recursive: true, force: true });
 mkdirSync(output);
-for (const name of ['site.css', 'opening.css', 'site.js', 'dostluk.webp']) {
+for (const name of ['opening.css', 'site.js', 'dostluk.webp', 'vakif-ornaments.svg', 'vakif-flags.svg', 'vakif-logo.png', 'vakif-galeri.jpg', 'vakif-ziyaret-cin.jpg', 'vakif-ziyaret-pekin.jpg', 'vakif-pekin-temaslari.jpg', ...camptonFiles]) {
   cpSync(new URL(name, import.meta.url), new URL(name, output));
 }
+
+write('site.css', publicStyles());
 
 for (const zh of [false, true]) {
   const prefix = zh ? '/zh' : '';

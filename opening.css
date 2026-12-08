@@ -31,3 +31,6 @@
 .intro{z-index:100}.name,.tagline{font-family:var(--font)}
 
 @media(max-width:520px){.intro .branch{width:94vw;left:-3%;bottom:2%}}
+
+.intro{background:radial-gradient(ellipse at 48% 24%,#a31725,#780b13 55%,#500810)}
+.intro img.emblem{object-fit:contain;margin-inline:auto;background:#faf5ed;padding:10px 15px;border-radius:8px;width:min(270px,72vw);height:auto}

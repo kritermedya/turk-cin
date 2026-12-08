@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 180">
+  <defs>
+    <linearGradient id="silk"><stop stop-color="#8b0e1a"/><stop offset=".38" stop-color="#db2634"/><stop offset=".66" stop-color="#aa1320"/><stop offset="1" stop-color="#e24043"/></linearGradient>
+    <path id="star" d="M0-10 2.35-3.24 9.51-3.09 3.8 1.24 5.88 8.09 0 4-5.88 8.09-3.8 1.24-9.51-3.09-2.35-3.24Z"/>
+    <mask id="crescent"><rect width="480" height="180" fill="#fff"/><circle cx="132" cy="66" r="15"/></mask>
+  </defs>
+  <path fill="#c5ab94" opacity=".32" d="M0 148 70 103l52 17 42-21 48 22 55-31 44 29 56-24 113 51v34H0z"/>
+  <path fill="#b49983" opacity=".35" d="M0 163 85 131l60 20 53-17 51 13 62-14 50 22 66-20 53 28v17H0z"/>
+  <path d="M84 26v154m178-157v157" stroke="#856741" stroke-width="5"/><circle cx="84" cy="22" r="5" fill="#a7814c"/><circle cx="262" cy="19" r="5" fill="#a7814c"/>
+  <path fill="url(#silk)" d="M88 31c60-11 99 43 154 29l13 66c-61 17-104-38-167-25zM266 27c62-15 114 38 173 27l15 67c-66 17-121-40-188-25z"/>
+  <circle cx="126" cy="67" r="19" fill="#fff8eb" mask="url(#crescent)"/><use href="#star" fill="#fff8eb" transform="translate(152 70) rotate(15)"/>
+  <g fill="#ffd34f"><use href="#star" transform="translate(291 53) scale(1.2)"/><use href="#star" transform="translate(313 45) scale(.38)"/><use href="#star" transform="translate(323 54) rotate(16) scale(.38)"/><use href="#star" transform="translate(325 67) rotate(-9) scale(.38)"/><use href="#star" transform="translate(315 76) scale(.38)"/></g>
+</svg>

@@ -18,7 +18,7 @@ for(const button of themeButtons)button.addEventListener('click',()=>{
 const menuButton=document.querySelector('.mobile-toggle');
 const nav=document.getElementById('navigation');
 const mobileNav=matchMedia('(max-width: 1024px)');
-const disclosures=[...document.querySelectorAll('.nav-dropdown, .language')];
+const disclosures=[...document.querySelectorAll('.nav-dropdown, .language, .site-search')];
 function menu(open){
   nav.toggleAttribute('data-open',open);
   menuButton.setAttribute('aria-expanded',String(open));
@@ -81,11 +81,12 @@ for(const slider of document.querySelectorAll('[data-slider]')){
   const rotation=slider.querySelector('[data-rotation]');
   if(!rotation)continue;
 
+  const dots = Array.from(slider.querySelectorAll('[data-slide-index]'));
   let active=0, timer;
   let paused=motion.matches, hovering=false, focused=false;
   function schedule(){
     clearTimeout(timer);
-    if(!paused&&!hovering&&!focused&&!document.hidden)timer=setTimeout(()=>show(1),6500);
+    if(!paused&&!hovering&&!focused&&!document.hidden)timer=setTimeout(()=>show(1),6000);
   }
   function show(step){
     const previous=active;
@@ -96,6 +97,8 @@ for(const slider of document.querySelectorAll('[data-slider]')){
       layers[active].setAttribute('data-current','');
       layers[active].inert=false;
     }
+    dots[previous].removeAttribute("aria-current");
+    dots[active].setAttribute("aria-current", "true");
     schedule();
   }
   function setPaused(value){
@@ -107,6 +110,22 @@ for(const slider of document.querySelectorAll('[data-slider]')){
   for(const button of slider.querySelectorAll('[data-slide]')){
     button.addEventListener('click',()=>show(Number(button.dataset.slide)));
   }
+  dots.forEach((dot, index) => dot.addEventListener('click', () => show(index - active)));
+  const media = slider.querySelector('.hero-media');
+  let gesture;
+  media.addEventListener('pointerdown', (event) => {
+    if (event.pointerType === 'touch' && !event.target.closest('button')) {
+      gesture = { id: event.pointerId, x: event.clientX, y: event.clientY };
+    }
+  });
+  media.addEventListener('pointerup', (event) => {
+    if (gesture?.id !== event.pointerId) return;
+    const x = event.clientX - gesture.x;
+    const y = event.clientY - gesture.y;
+    gesture = undefined;
+    if (Math.abs(x) > 45 && Math.abs(x) > Math.abs(y)) show(x < 0 ? 1 : -1);
+  });
+  media.addEventListener('pointercancel', () => { gesture = undefined; });
   rotation.addEventListener('click',()=>setPaused(!paused));
   slider.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse'){hovering=true;schedule();}});
   slider.addEventListener('pointerleave',()=>{hovering=false;schedule();});
@@ -139,4 +158,39 @@ for(const gallery of document.querySelectorAll('[data-gallery]')){
     if(event.key==='ArrowLeft')show(active-1);
     if(event.key==='ArrowRight')show(active+1);
   });
+}
+
+const query = document.querySelector('[data-site-query]');
+if (query) {
+  const locale = html.lang === 'tr' ? 'tr' : 'zh';
+  const results = Array.from(document.querySelector('[data-search-results]').children);
+  const status = document.querySelector('[data-search-status]');
+  const normalize = (value) => value.trim().toLocaleLowerCase(locale);
+  query.addEventListener('input', () => {
+    const value = normalize(query.value);
+    let count = 0;
+    for (const row of results) {
+      row.hidden = !value || count >= 10 || !normalize(row.textContent).includes(value);
+      if (!row.hidden) count++;
+    }
+    status.textContent = value && !count ? status.dataset.empty : '';
+  });
+}
+if ('IntersectionObserver' in window && !motion.matches) {
+  const counters = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      if (!isIntersecting) continue;
+      counters.unobserve(target);
+      const end = Number(target.dataset.count);
+      const formatter = new Intl.NumberFormat(html.lang);
+      const start = performance.now();
+      function tick(now) {
+        const progress = Math.min((now - start) / 600, 1);
+        target.textContent = formatter.format(Math.round(end * (1 - (1 - progress) ** 3)));
+        if (progress < 1) requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    }
+  });
+  document.querySelectorAll('[data-count]').forEach((counter) => counters.observe(counter));
 }
