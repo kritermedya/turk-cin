@@ -508,3 +508,31 @@ textarea{resize:vertical}
 .footer-languages a[aria-current]{text-decoration:underline}
 .footer-identity>p{margin-top:12px;max-width:32ch}
 @media(max-width:540px){.archive-tools{grid-template-columns:1fr}}
+
+.navigation .brand span{font-size:clamp(.76rem,1.6vw,1.14rem);line-height:1.13;font-weight:800;letter-spacing:-.018em}
+.navigation .brand img{width:clamp(46px,6.2vw,84px);height:auto;aspect-ratio:1;object-fit:contain}
+.navigation .brand{min-width:0}
+.top-inner>.socials:empty{display:none}
+.top-tools{margin-inline-start:auto}
+.card-image[data-focus="left"]{object-position:left center}
+.card-image[data-focus="right"]{object-position:right center}
+.card-image[data-focus="top"]{object-position:center top}
+.card-image[data-focus="bottom"]{object-position:center bottom}
+.activities-module .cards{grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
+.activities-module .card:first-child{grid-row:span 2}
+.activities-module .card:not(:first-child)>a{display:grid;grid-template-columns:minmax(86px,34%) minmax(0,1fr);align-items:center}
+.activities-module .card:not(:first-child) .card-visual{height:100%;min-height:140px}
+.activities-module .card:not(:first-child) .card-image{width:100%;height:100%;object-fit:cover}
+.about-detail>section{margin-block:clamp(24px,5vw,56px)}
+.about-detail h2{font-family:var(--display);color:var(--accent)}
+.about-intro{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:32px;align-items:center}
+.about-portrait{width:100%;border-radius:16px;aspect-ratio:16/10;object-fit:cover}
+.about-topics,.about-principles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.about-topics>section,.about-principles li{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:clamp(16px,3vw,28px)}
+.about-topics h3{color:var(--accent);margin-top:0}
+.about-principles{padding:0;list-style:none}
+@media(max-width:700px){.about-intro,.about-topics,.activities-module .cards{grid-template-columns:1fr}}
+@media(max-width:375px){.navigation{gap:8px}.navigation .brand{gap:6px}.navigation .brand img{width:40px}.activities-module .card:not(:first-child)>a{grid-template-columns:1fr}}
+.archive-tools [data-archive-filters]{display:flex;gap:12px}
+.archive-tools [data-archive-filters]>label{flex:1;margin:0}
+@media(min-width:701px){.archive-tools{grid-template-columns:minmax(0,2fr) minmax(0,2fr) minmax(0,1fr)}}

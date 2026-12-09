@@ -4,7 +4,7 @@ import { e, safe } from './views.mjs';
 export const translations = ['title','summary','body','spot','seoTitle','seoDescription','canonical','alt','position','bio','agenda'];
 export const localizedKey = (key, lang) => lang==='tr'?key:key==='title'?lang:key+(lang==='en'?'En':'Zh');
 export const fields = [
-  ['slug','Kalıcı adres'],['image','Kapak veya portre adresi'],['ogImage','Paylaşım görseli'],['order','Sıra','number'],
+  ['slug','Kalıcı adres'],['image','Kapak veya portre adresi'],['focus','Kapak odak noktası (left, center, right, top, bottom)'],['ogImage','Paylaşım görseli'],['order','Sıra','number'],
   ['date','Yayın tarihi','date'],['publishAt','Planlanan yayın (TSİ)','datetime-local'],
   ['category','Kategori'],['tags','Etiketler'],['author','Yazar'],['source','Kaynak'],['link','Kaynak bağlantısı'],['video','YouTube bağlantısı'],
   ['eventDate','Başlangıç tarihi','date'],['startTime','Başlangıç saati','time'],['endDate','Bitiş tarihi','date'],['endTime','Bitiş saati','time'],
@@ -13,7 +13,7 @@ export const fields = [
   ['eventStatus','Faaliyet durumu','event'],['name','Ad ve soyad'],['fullImage','Boydan fotoğraf'],['signedImage','İmza görseli'],
   ['bio','Öz geçmiş','area'],['email','E-posta','email'],['social','Sosyal medya bağlantısı'],['organization','Kurum'],['related','İlgili içerik adresleri','area']
 ];
-const common=['slug','image','ogImage','order'];
+const common=['slug','image','focus','ogImage','order'];
 const publication=['date','publishAt'];
 const selected={
   haberler:[...publication,'category','tags','author','source','link','video','related'],

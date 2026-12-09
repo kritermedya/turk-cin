@@ -1,3 +1,4 @@
+import { importedMedia } from './aktarim-icerik.mjs';
 import { cpSync, mkdirSync, rmSync, writeFileSync } from 'node:fs';
 import { config, seed, kinds } from './content.mjs';
 import { camptonFiles, e, publicStyles, render } from './views.mjs';
@@ -15,7 +16,7 @@ function write(name,content){
 }
 rmSync(output,{recursive:true,force:true});
 mkdirSync(output);
-for(const file of ['opening.css','site.js','dostluk.webp','ipekyolu-slider.webp','ipekyolu-slider-mobil.webp','bordo-desen.webp','vakif-ornaments.svg','vakif-flags.svg','dernek-logo.png','gamze-durmez.webp',...camptonFiles]){
+for(const file of ['opening.css','site.js','dostluk.webp','ipekyolu-slider.webp','ipekyolu-slider-mobil.webp','bordo-desen.webp','vakif-ornaments.svg','vakif-flags.svg','dernek-logo.png','gamze-durmez.webp',...importedMedia.map(path=>path.slice(1)),...camptonFiles]){
   cpSync(new URL(file,import.meta.url),new URL(file,output));
 }
 write('site.css',publicStyles());

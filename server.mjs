@@ -1,3 +1,4 @@
+import { importedMedia, importedRecords } from './aktarim-icerik.mjs';
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { randomBytes, scryptSync, timingSafeEqual, createHash } from 'node:crypto';
@@ -51,6 +52,18 @@ const transaction=work=>{
 };
 const visible=item=>item.status==='published'||item.status==='scheduled'&&Date.parse(item.publishAt)<=Date.now();
 const languageComplete=(item,lang)=>lang==='tr'||item[lang]&&(!item.summary||item[localizedKey('summary',lang)])&&(!item.body||item[localizedKey('body',lang)]);
+// Import new editorial records once without overwriting administrator changes.
+transaction(()=>{
+  db.exec('CREATE TABLE IF NOT EXISTS editorial_imports (id TEXT PRIMARY KEY)');
+  if(get('SELECT id FROM editorial_imports WHERE id=?','association-content-20261209'))return;
+  for(const entry of importedRecords){
+    const existing=get('SELECT id,json FROM records WHERE slug=?',entry.slug);
+    if(!existing)run('INSERT INTO records(kind,slug,json) VALUES(?,?,?)',entry.kind,entry.slug,JSON.stringify({status:'published',...entry}));
+    else if(entry.slug==='biz-kimiz'&&!JSON.parse(existing.json).body)
+      run('UPDATE records SET json=? WHERE id=?',JSON.stringify({...JSON.parse(existing.json),...entry}),existing.id);
+  }
+  run('INSERT INTO editorial_imports VALUES(?)','association-content-20261209');
+});
 const digest = token=>createHash('sha256').update(token).digest('hex');
 const hash = (password,salt=randomBytes(16).toString('hex'))=>salt+':'+scryptSync(password,salt,64).toString('hex');
 if(process.argv[2]==='user') {
@@ -69,6 +82,7 @@ if(process.argv[2]==='user') {
 }
 const cookie=(value,age)=>'session='+value+'; Path=/panel; HttpOnly; SameSite=Strict; Max-Age='+age+(secure?'; Secure':'');
 const files=new Map(Object.entries({'site.css':'text/css','opening.css':'text/css','site.js':'text/javascript','panel.js':'text/javascript','dostluk.webp':'image/webp','ipekyolu-slider.webp':'image/webp','ipekyolu-slider-mobil.webp':'image/webp','bordo-desen.webp':'image/webp','vakif-ornaments.svg':'image/svg+xml','vakif-flags.svg':'image/svg+xml','dernek-logo.png':'image/png','gamze-durmez.webp':'image/webp'}));
+for(const path of importedMedia)files.set(path.slice(1),path.endsWith('.png')?'image/png':'image/webp');
 for(const file of camptonFiles) files.set(file,'font/woff2');
 const mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',pdf:'application/pdf'};
 const content = ()=>all('SELECT * FROM records').map(row=>({...JSON.parse(row.json),id:row.id}));
@@ -188,7 +202,9 @@ async function panel(req,res,url,path,items,settings) {
     }
     const q='%'+params(url,'q')+'%';
     const rows=all("SELECT * FROM media WHERE label LIKE ? OR folder LIKE ? ORDER BY created DESC LIMIT 100",q,q);
-    return page('<h1>Medya Kütüphanesi</h1><form method="post" enctype="multipart/form-data"><label>Dosya yükle<input type="file" name="files" multiple accept="image/*,application/pdf" required></label><button class="cta">Yükle</button></form><form><input type="search" name="q" aria-label="Medya ara"><button>Ara</button></form>'+rows.map(row=>'<article class="panel-card">'+(row.name.endsWith('.pdf')?'':'<img width="100" loading="lazy" src="/medya/'+e(row.name)+'" alt="'+e(row.alt)+'">')+'<p><a href="/medya/'+e(row.name)+'">'+e(row.label)+'</a> · '+Math.ceil(row.size/1024)+' KB</p><code>/medya/'+e(row.name)+'</code><form method="post" class="form-grid"><input type="hidden" name="name" value="'+e(row.name)+'">'+input('label','Ad',row.label)+input('alt','Alternatif metin',row.alt)+input('folder','Klasör',row.folder)+'<button>Kaydet</button></form></article>').join(''));
+    const supplied=importedMedia.filter(path=>path.toLocaleLowerCase('tr').includes(params(url,'q').toLocaleLowerCase('tr')))
+      .map(path=>'<article class="panel-card"><img width="100" loading="lazy" src="'+e(path)+'" alt=""><p><a href="'+e(path)+'">'+e(path.slice(1))+'</a></p><code>'+e(path)+'</code></article>').join('');
+    return page('<h1>Medya Kütüphanesi</h1><form method="post" enctype="multipart/form-data"><label>Dosya yükle<input type="file" name="files" multiple accept="image/*,application/pdf" required></label><button class="cta">Yükle</button></form><form><input type="search" name="q" aria-label="Medya ara"><button>Ara</button></form>'+supplied+rows.map(row=>'<article class="panel-card">'+(row.name.endsWith('.pdf')?'':'<img width="100" loading="lazy" src="/medya/'+e(row.name)+'" alt="'+e(row.alt)+'">')+'<p><a href="/medya/'+e(row.name)+'">'+e(row.label)+'</a> · '+Math.ceil(row.size/1024)+' KB</p><code>/medya/'+e(row.name)+'</code><form method="post" class="form-grid"><input type="hidden" name="name" value="'+e(row.name)+'">'+input('label','Ad',row.label)+input('alt','Alternatif metin',row.alt)+input('folder','Klasör',row.folder)+'<button>Kaydet</button></form></article>').join(''));
   }
   if(path==='/panel/mesajlar'){
     if(req.method==='POST'){
@@ -329,6 +345,7 @@ async function panel(req,res,url,path,items,settings) {
       }).filter(photo=>photo.src);
       const [cover]=await upload(fields.getAll('cover'));
       if(cover) item.image=cover;
+      if(!['left','center','right','top','bottom'].includes(item.focus))item.focus='center';
       for(const src of await upload(fields.getAll('photosUpload'))) item.photos.push({src,alt:''});
       if(!item.date&&item.status==='published'&&!['sayfa','yonetim','kategoriler','yazarlar'].includes(item.kind)) item.date=new Date().toISOString().slice(0,10);
       db.exec('BEGIN IMMEDIATE');

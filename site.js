@@ -236,6 +236,8 @@ if(archiveTools){
   const query=archiveTools.querySelector('[data-archive-query]');
   const sort=archiveTools.querySelector('[data-archive-sort]');
   const more=document.querySelector('[data-archive-more]');
+  const category=archiveTools.querySelector('[name=kategori]');
+  const year=archiveTools.querySelector('[name=yil]');
   const none=document.querySelector('[data-archive-none]');
   let limit=9;
   const locale=document.documentElement.lang;
@@ -246,7 +248,7 @@ if(archiveTools){
     if(sort.value!=='default')ordered.sort((a,b)=>sort.value==='newest'?date(b).localeCompare(date(a)):date(a).localeCompare(date(b)));
     let total=0;
     for(const card of ordered){
-      const matches=card.textContent.toLocaleLowerCase(locale).includes(term);
+      const matches=card.textContent.toLocaleLowerCase(locale).includes(term)&&(!category.value||card.dataset.category===category.value)&&(!year.value||card.dataset.year===year.value);
       if(matches)total++;
       card.hidden=!matches||total>limit;
       grid.append(card);
@@ -254,7 +256,7 @@ if(archiveTools){
     more.hidden=total<=limit;
     none.hidden=total!==0;
   }
-  for(const control of [query,sort])control.addEventListener('input',()=>{limit=9;updateArchive();});
+  for(const control of [query,sort,category,year])control.addEventListener('input',()=>{limit=9;updateArchive();});
   more.addEventListener('click',()=>{limit+=9;updateArchive();});
   archiveTools.hidden=false;
   updateArchive();

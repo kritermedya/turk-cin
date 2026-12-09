@@ -64,7 +64,7 @@ export function render({path,zh=false,lang=zh?'zh':'tr',staticSite=false,items,s
   const t=(tr,cn,en)=>english?(en||tr):zh?cn:tr;
   const href=url=>safe(url)?.startsWith('/')?prefix+safe(url):safe(url);
   const pick=(item,field='title',language=lang)=>language==='tr'?item[field]:item[field==='title'?language:field+(language==='en'?'En':'Zh')];
-  const complete=(item,language)=>language==='tr'||!!pick(item,'title',language)&&(!item.body||!!pick(item,'body',language))&&(!item.summary||!!pick(item,'summary',language));
+  const complete=(item,language)=>language==='tr'||!!pick(item,'title',language)&&(!item.body||!!pick(item,'body',language)||item.translationPending)&&(!item.summary||!!pick(item,'summary',language)||item.translationPending);
   const isPublic=item=>item.status==='published'||item.status==='scheduled'&&Date.parse(item.publishAt)<=Date.now();
   const published=items.filter(item=>isPublic(item)&&complete(item,lang));
   const label=kind=>kinds[kind]?.[english?2:zh?1:0]||kind;
@@ -89,17 +89,18 @@ export function render({path,zh=false,lang=zh?'zh':'tr',staticSite=false,items,s
   };
   const theme='<div class="theme"><button data-theme-choice="light" type="button" aria-label="'+t('Açık tema','浅色主题','Light theme')+'">'+icon('sun')+'</button><button data-theme-choice="dark" type="button" aria-label="'+t('Koyu tema','深色主题','Dark theme')+'">'+icon('moon')+'</button></div>';
   const controls='<div class="controls"><details class="language"><summary aria-label="'+t('Dil seçimi','语言选择','Language')+'">'+icon('globe')+t('TR','中文','EN')+'</summary><div><a lang="tr" href="'+e(langPath('tr'))+'">Türkçe</a><a lang="zh-Hans" href="'+e(langPath('zh'))+'">中文</a><a lang="en" href="'+e(langPath('en'))+'">English</a></div></details><span>'+t('Tema','主题','Theme')+'</span>'+theme+'</div>';
-  const brand='<a class="brand" href="'+href('/')+'">'+(picture(s.logo||'/dernek-logo.png','','class="brand-default"')||mark)+picture(s.darkLogo,'','class="brand-dark"')+picture(s.mobileLogo,'','class="brand-mobile"')+'<span>'+e(localized)+'</span></a>';
+  const brandText=lang==='tr'?'TÜRKİYE–ÇİN İPEKYOLU<br>DOSTLUK DERNEĞİ':e(localized);
+  const brand='<a class="brand" href="'+href('/')+'">'+(picture(s.logo||'/dernek-logo.png','','class="brand-default"')||mark)+picture(s.darkLogo,'','class="brand-dark"')+picture(s.mobileLogo,'','class="brand-mobile"')+'<span>'+brandText+'</span></a>';
   const search='<details class="site-search"><summary aria-label="'+t('Sitede ara','站内搜索','Search')+'">'+icon('search')+'</summary><div><label>'+t('Sitede ara','站内搜索','Search')+'<input type="search" data-site-query autocomplete="off"></label><p aria-live="polite" data-search-status data-empty="'+t('Sonuç bulunamadı.','没有搜索结果。','No results found.')+'"></p><ul data-search-results>'+published.filter(entry=>!['kategoriler'].includes(entry.kind)).map(entry=>'<li hidden>'+link(pathOf(entry),pick(entry))+'</li>').join('')+'</ul></div></details>';
-  const header='<a class="skip-link" href="#main">'+t('İçeriğe geç','跳转到正文','Skip to content')+'</a><div class="top"><div class="wrap top-inner"><span class="tagline">'+e(pick(s,'tagline')||t('Türkiye – Çin Arasında Kültür, Bilim ve Dostluk Köprüsü','土耳其与中国之间的文化、科学与友谊之桥','Building ties through culture, science and friendship'))+'</span><div class="top-tools">'+controls+socials+link('/iletisim',t('İletişim','联系我们','Contact'),'top-contact')+'</div></div></div><header class="public-header"><div class="wrap navigation">'+brand+'<button class="mobile-toggle" type="button" aria-controls="navigation" aria-expanded="false">'+t('Menü','菜单','Menu')+'</button><nav id="navigation" aria-label="'+t('Ana menü','主导航','Main menu')+'">'+nav(s.menu)+search+'</nav></div></header>';
+  const header='<a class="skip-link" href="#main">'+t('İçeriğe geç','跳转到正文','Skip to content')+'</a><div class="top"><div class="wrap top-inner">'+socials+'<div class="top-tools">'+controls+link('/iletisim',t('İletişim','联系我们','Contact'),'top-contact')+'</div></div></div><header class="public-header"><div class="wrap navigation">'+brand+'<button class="mobile-toggle" type="button" aria-controls="navigation" aria-expanded="false">'+t('Menü','菜单','Menu')+'</button><nav id="navigation" aria-label="'+t('Ana menü','主导航','Main menu')+'">'+nav(s.menu)+search+'</nav></div></header>';
   const policies=s.footer.filter(([url])=>published.some(entry=>pathOf(entry)===url)&&['/gizlilik','/cerez','/kvkk'].includes(url));
   const footerLanguages='<nav class="footer-languages" aria-label="'+t('Dil','语言','Language')+'">'+[['tr','Türkçe'],['en','English'],['zh','中文']].map(([language,text])=>'<a href="'+e(langPath(language))+'"'+(lang===language?' aria-current="true"':'')+'>'+text+'</a>').join('')+'</nav>';
   const footer='<footer class="public-footer"><div class="wrap foot-grid">'+ '<div class="footer-identity">'+brand+'<p>'+t('Türkiye ile Çin arasında kültür, eğitim ve bilim alanlarında iş birliği.','促进土耳其与中国在文化、教育和科学领域的合作。','Cooperation between Türkiye and China in culture, education and science.')+'</p>'+footerLanguages+'</div>'+officeCards(true)+'<section><h3>'+t('Hızlı Bağlantılar','快速链接','Quick Links')+'</h3><div class="foot-links">'+nav(s.footer.filter(([url])=>!['/gizlilik','/cerez','/kvkk'].includes(url)))+'</div></section>'+(socials.includes('<a ')?'<section><h3>'+t('Bizi Takip Edin','关注我们','Follow Us')+'</h3>'+socials+'</section>':'')+'</div><div class="wrap copyright"><span>© '+e(localized)+'</span><div>'+nav(policies)+(s.sitemap?link(origin+'/sitemap.xml',t('Site Haritası','站点地图','Sitemap')):'')+'</div></div></footer>';
   const card=(entry,horizontal=false)=>{
     const media=entry.kind==='faaliyetler'&&Object.hasOwn(activityMedia,entry.slug)?activityMedia[entry.slug]:null;
     const date=entry.eventDate||entry.date||media?.date;
-    const image=picture(entry.image||media?.image,entry.alt||pick(entry),'loading="lazy" class="card-image"')||'<div class="card-placeholder" aria-hidden="true">'+mark+'</div>';
-    return '<article class="card '+(horizontal?'activity-card':(['yonetim','onursal-uyelik'].includes(entry.kind)?'person-card':''))+'"><a href="'+e(href(pathOf(entry)))+'"><div class="card-visual">'+image+'</div><div class="card-copy">'+(date?'<time datetime="'+e(date)+'">'+(horizontal?icon('calendar'):'')+fmt(date)+'</time>':'')+'<h3>'+e(pick(entry))+'</h3>'+(entry.category?'<span class="card-category">'+e(entry.category)+'</span>':'')+(pick(entry,'summary')?'<p>'+e(pick(entry,'summary'))+'</p>':'')+(entry.kind==='galeri'?'<p>'+e(entry.photos?.length||0)+t(' fotoğraf',' 张照片',' photos')+'</p>':'')+(horizontal?'<span class="card-arrow" aria-hidden="true">→</span>':'')+'</div></a></article>';
+    const image=picture(entry.image||media?.image,entry.alt||pick(entry),'loading="lazy" class="card-image" data-focus="'+e(entry.focus||'center')+'"')||'<div class="card-placeholder" aria-hidden="true">'+mark+'</div>';
+    return '<article data-category="'+e(entry.category||'')+'" data-year="'+e((date||'').slice(0,4))+'" class="card '+(horizontal?'activity-card':(['yonetim','onursal-uyelik'].includes(entry.kind)?'person-card':''))+'"><a href="'+e(href(pathOf(entry)))+'"><div class="card-visual">'+image+'</div><div class="card-copy">'+(date?'<time datetime="'+e(date)+'">'+(horizontal?icon('calendar'):'')+fmt(date)+'</time>':'')+'<h3>'+e(pick(entry))+'</h3>'+(entry.category?'<span class="card-category">'+e(entry.category)+'</span>':'')+(pick(entry,'summary')?'<p>'+e(pick(entry,'summary'))+'</p>':'')+(entry.kind==='galeri'?'<p>'+e(entry.photos?.length||0)+t(' fotoğraf',' 张照片',' photos')+'</p>':'')+(horizontal?'<span class="card-arrow" aria-hidden="true">→</span>':'')+'</div></a></article>';
   };
   const empty='<p>'+t('Bu bölümde henüz yayımlanmış içerik yok.','此栏目暂无已发布内容。','No published content in this section.')+'</p>';
   const section=(label,url,records,options={})=>{
@@ -139,7 +140,7 @@ export function render({path,zh=false,lang=zh?'zh':'tr',staticSite=false,items,s
       const module=typeof raw==='string'?{key:raw,active:true}:raw;
       if(!module.active||module.desktop===false&&module.mobile===false)continue;
       const {key:kind}=module;
-      const options={summary:pick(module,'summary'),image:module.image,showEmpty:['haberler','faaliyetler'].includes(kind)};
+      const options={summary:pick(module,'summary'),image:module.image,showEmpty:false};
       const visibility=module.desktop===false?'panel-mobile-only':module.mobile===false?'panel-desktop-only':'';
       let block='';
       if(kind==='baskanin-mesaji'){
@@ -148,7 +149,7 @@ export function render({path,zh=false,lang=zh?'zh':'tr',staticSite=false,items,s
       }else if(kind==='biz-kimiz'){
         block=aboutBlock;
       }else if(Object.hasOwn(kinds,kind)){
-        const limit=Math.min(24,Math.max(1,Number(module.limit)||3));
+        const limit=Math.min(24,Math.max(1,Number(module.limit)||(kind==='faaliyetler'?6:3)));
         const records=all(kind).filter(entry=>!entry.hiddenHome);
         const selected=records.filter(record=>record.featured||record.headline);
         block=section(pick(module)||(kind==='faaliyetler'?t('Faaliyetlerimiz','我们的活动','Our Activities'):label(kind)),'/'+kind,(selected.length?selected:records).slice(0,limit),options);
@@ -159,7 +160,9 @@ export function render({path,zh=false,lang=zh?'zh':'tr',staticSite=false,items,s
     summary=pick(s.slides[0]||{},'summary');og=s.slides[0]?.image;
   } else if(item) {
     title=pick(item);summary=pick(item,'seoDescription')||pick(item,'summary')||pick(item,'body')?.slice(0,155);og=item.ogImage||item.image;
-    const bodyText=pick(item,'body');
+    const originalLanguage=item.translationPending&&lang!=='tr'&&!pick(item,'body');
+    const bodyText=pick(item,'body')||(originalLanguage?item.body:'');
+    const translationNote=originalLanguage?'<p class="notice">'+t('','译文准备中。以下为土耳其语原文。','Translation pending. The Turkish original is shown below.')+'</p>':'';
 
     const facts=[pick(item,'position'),item.organization,item.country,item.city,item.location,item.organizer,item.participants,item.speakers].filter(Boolean);
     const related=published.filter(entry=>item.related?.includes(entry.slug));
@@ -174,16 +177,28 @@ export function render({path,zh=false,lang=zh?'zh':'tr',staticSite=false,items,s
       (item.date?'<p><time datetime="'+e(item.date)+'">'+t('Yayın','发布','Published')+' · '+fmt(item.date)+'</time></p>':'')+(item.eventDate?'<p>'+t('Etkinlik tarihi','活动日期','Event date')+' · '+fmt(item.eventDate)+'</p>':'')+
       (facts.length?'<p>'+e(facts.join(' · '))+'</p>':'')+(author?'<p>'+link(pathOf(author),author.title)+'</p>':'')+
       (singlePhoto?'':picture(cover,item.alt||title,'class="article-image"'))+(pick(item,'summary')&&pick(item,'summary')!==bodyText?'<p class="lead">'+e(pick(item,'summary'))+'</p>':'')+
-      (pick(item,'spot')?'<p class="lead">'+e(pick(item,'spot'))+'</p>':'')+(bodyText?'<div class="prose">'+prose(bodyText)+'</div>':'')+
+      (pick(item,'spot')?'<p class="lead">'+e(pick(item,'spot'))+'</p>':'')+(bodyText?translationNote+'<div class="prose"'+(originalLanguage?' lang="tr"':'')+'>'+prose(bodyText)+'</div>':'')+
       (video?'<iframe class="video" src="'+e(video)+'" title="'+e(title)+'" allowfullscreen></iframe>':'')+
       (gallery.length?'<div class="gallery'+(singlePhoto?' single-photo':'')+'" data-gallery>'+gallery.map((photo,index)=>'<button type="button" data-photo="'+index+'" aria-label="'+t('Fotoğrafı büyüt','放大照片','Enlarge photo')+' '+(index+1)+'">'+picture(photo.src,photo.alt,'loading="lazy"')+'</button>').join('')+
        '<dialog><button type="button" data-close aria-label="'+t('Kapat','关闭','Close')+'">×</button><figure><img alt=""><figcaption></figcaption></figure><div><button type="button" data-prev aria-label="'+t('Önceki','上一张','Previous')+'">←</button><button type="button" data-next aria-label="'+t('Sonraki','下一张','Next')+'">→</button></div></dialog></div>':'')+
       (item.showEmail&&item.email?'<p><a href="mailto:'+e(item.email)+'">'+e(item.email)+'</a></p>':'')+(item.attachment?'<p>'+link(item.attachment,t('Belgeyi indir','下载文件','Download document'))+'</p>':'')+(item.registration?'<p>'+link(item.registration,t('Başvuru','报名','Register'))+'</p>':'')+(item.map?'<p>'+link(item.map,t('Haritada aç','在地图上查看','Open map'))+'</p>':'')+(item.link?'<p>'+link(item.link,t('Kaynağı aç ↗','查看来源 ↗','Open source ↗'))+'</p>':'')+'</article>'+section(t('İlgili içerikler','相关内容','Related content'),'/'+item.kind,related)+section(t('Yazılar','文章','Articles'),'/yazilar',writings);
+    if(item.slug==='biz-kimiz'&&bodyText){
+      const [intro,...sections]=bodyText.split(/\n\n(?=## )/);
+      const [purpose,fields,method]=sections;
+      const topics=(fields||'').split(/\n\n(?=### )/);
+      const heading=part=>part?.split('\n')[0].replace(/^#+ /,'')||'';
+      const contents=part=>part?.split('\n').slice(1).join('\n').trim()||'';
+      const principleLabels=t(['Karşılıklı saygı','Şeffaflık','Kapsayıcılık','Güvenilir bilgi paylaşımı'],['相互尊重','透明','包容','可靠的信息共享'],['Mutual respect','Transparency','Inclusion','Reliable information sharing']);
+      body='<article class="wrap article about-detail"><h1>'+e(title)+'</h1>'+translationNote+'<section class="about-intro"><div class="prose">'+prose(intro)+'</div>'+picture(item.image,'','class="about-portrait"')+'</section>'+
+        (purpose?'<section><h2>'+e(heading(purpose))+'</h2><div class="prose">'+prose(contents(purpose))+'</div></section>':'')+
+        (fields?'<section><h2>'+e(heading(topics[0]))+'</h2><div class="about-topics">'+topics.slice(1).map(topic=>'<section><h3>'+e(heading(topic))+'</h3><div class="prose">'+prose(contents(topic))+'</div></section>').join('')+'</div></section>':'')+
+        (method?'<section><h2>'+e(heading(method))+'</h2><ul class="about-principles">'+principleLabels.map(label=>'<li>'+e(label)+'</li>').join('')+'</ul><div class="prose">'+prose(contents(method))+'</div></section>':'')+'</article>';
+    }
     if(item.slug==='baskanin-mesaji'){
       const role=t('Dernek Başkanı','协会主席','Association President');
       body='<article class="wrap article president-detail"><h1>'+e(title)+'</h1><figure>'+picture(item.image,item.alt||item.name||'','fetchpriority="high"')+'<figcaption><strong>'+e(item.name||item.alt)+'</strong><span>'+e(pick(item,'position')||role)+'</span></figcaption></figure><div class="president-letter"><h2>'+e(title)+'</h2><div class="prose">'+prose(bodyText||'')+'</div></div></article>';
     }
-    if(item.kind==='haberler')body=body.replace('</article>','<div class="article-share"><button class="cta" type="button" data-share>'+t('Bağlantıyı paylaş','分享链接','Share link')+'</button><span role="status" data-share-status data-copied="'+t('Bağlantı kopyalandı','链接已复制','Link copied')+'"></span></div></article>');
+    if(['haberler','faaliyetler'].includes(item.kind))body=body.replace('</article>','<div class="article-share"><button class="cta" type="button" data-share>'+t('Bağlantıyı paylaş','分享链接','Share link')+'</button><span role="status" data-share-status data-copied="'+t('Bağlantı kopyalandı','链接已复制','Link copied')+'"></span></div></article>');
     if(!bodyText&&!pick(item,'summary')&&item.slug==='biz-kimiz')body=body.replace('</article>',empty+'</article>');
   } else if(path==='/iletisim') {
     title=t('İletişim','联系我们','Contact');
@@ -204,7 +219,7 @@ export function render({path,zh=false,lang=zh?'zh':'tr',staticSite=false,items,s
       const hasTiming=entry=>!timing||(timing==='upcoming'?entry.eventDate>=today&&!['İptal edildi','Ertelendi','Tamamlandı'].includes(entry.eventStatus):(entry.endDate||entry.eventDate)<today||entry.eventStatus==='Tamamlandı');
       const filtered=source.filter(entry=>(!filters.get('kategori')||entry.category===filters.get('kategori'))&&(!filters.get('yil')||(entry.eventDate||entry.date||'').startsWith(filters.get('yil')+'-'))&&(!filters.get('ozel')||entry.category==='Özel Haber')&&hasTiming(entry));
       const select=(key,label,values)=>'<label>'+label+'<select name="'+key+'"><option value="">'+t('Tümü','全部','All')+'</option>'+values.map(value=>'<option'+(filters.get(key)===value?' selected':'')+'>'+e(value)+'</option>').join('')+'</select></label>';
-      const archiveTools=filtered.length&&['haberler','faaliyetler'].includes(kind)?'<div class="archive-tools" data-archive-tools hidden><label>'+t('İçerik ara','搜索内容','Search content')+'<input type="search" data-archive-query></label><label>'+t('Tarihe göre sırala','按日期排序','Sort by date')+'<select data-archive-sort><option value="default">'+t('Varsayılan','默认','Default')+'</option><option value="newest">'+t('En yeni','最新','Newest')+'</option><option value="oldest">'+t('En eski','最早','Oldest')+'</option></select></label></div>':'';
+      const archiveTools=filtered.length&&['haberler','faaliyetler'].includes(kind)?'<div class="archive-tools" data-archive-tools hidden><label>'+t('İçerik ara','搜索内容','Search content')+'<input type="search" data-archive-query></label><div data-archive-filters>'+select('kategori',t('Kategori','分类','Category'),categories)+select('yil',t('Yıl','年份','Year'),years)+'</div><label>'+t('Tarihe göre sırala','按日期排序','Sort by date')+'<select data-archive-sort><option value="default">'+t('Varsayılan','默认','Default')+'</option><option value="newest">'+t('En yeni','最新','Newest')+'</option><option value="oldest">'+t('En eski','最早','Oldest')+'</option></select></label></div>':'';
       body='<section class="wrap article archive"><h1>'+e(title)+'</h1>'+(kind==='haberler'?'<div class="filters">'+link(path,t('Tüm haberler','所有新闻','All news'))+link(path+'?ozel=1',t('Özel haber','专题新闻','Featured news'))+'</div>':'')+(['faaliyetler','haberler','galeri'].includes(kind)?'<form class="filters" action="'+href(path)+'">'+select('kategori',t('Kategori','分类','Category'),categories)+select('yil',t('Yıl','年份','Year'),years)+(kind==='faaliyetler'?'<label>'+t('Zaman','时间','Time')+'<select name="zaman"><option value="">'+t('Tümü','全部','All')+'</option><option value="upcoming"'+(timing==='upcoming'?' selected':'')+'>'+t('Yaklaşan','即将举行','Upcoming')+'</option><option value="past"'+(timing==='past'?' selected':'')+'>'+t('Geçmiş','已结束','Past')+'</option></select></label>':'')+(filters.get('ozel')?'<input type="hidden" name="ozel" value="1">':'')+'<button class="cta">'+t('Filtrele','筛选','Filter')+'</button></form>':'') +archiveTools+(filtered.length?'<div class="cards" data-archive-cards>'+filtered.map(entry=>card(entry)).join('')+'</div><p hidden data-archive-none>'+t('Sonuç bulunamadı.','未找到结果。','No results found.')+'</p><button class="cta" type="button" data-archive-more hidden>'+t('Daha fazla göster','显示更多','Show more')+'</button>':empty)+'</section>';
     } else {
       status=404;title=t('Sayfa bulunamadı','页面未找到','Page not found');
