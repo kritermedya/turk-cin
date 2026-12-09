@@ -194,3 +194,68 @@ if ('IntersectionObserver' in window && !motion.matches) {
   });
   document.querySelectorAll('[data-count]').forEach((counter) => counters.observe(counter));
 }
+
+const publicHeader=document.querySelector('.public-header');
+if(publicHeader){
+  const topBar=document.querySelector('.top');
+  new IntersectionObserver(([item])=>publicHeader.classList.toggle('compact',!item.isIntersecting)).observe(topBar);
+}
+
+if(!motion.matches&&'IntersectionObserver' in window){
+  const sections=document.querySelectorAll('main .work-fields,main .president,main .module,main .archive,main .president-detail,main .contact-layout');
+  document.documentElement.classList.add('reveal-ready');
+  const observer=new IntersectionObserver(entries=>{
+    for(const entry of entries)if(entry.isIntersecting){
+      entry.target.classList.add('revealed');
+      observer.unobserve(entry.target);
+    }
+  },{rootMargin:'0px 0px 24px 0px'});
+  for(const section of sections){
+    section.classList.add('reveal-item');
+    observer.observe(section);
+  }
+}
+
+document.querySelector('[data-share]')?.addEventListener('click',async()=>{
+  const status=document.querySelector('[data-share-status]');
+  try{
+    if(navigator.share)await navigator.share({title:document.title,url:location.href});
+    else{
+      await navigator.clipboard.writeText(location.href);
+      status.textContent=status.dataset.copied;
+    }
+  }catch(error){
+    if(error.name!=='AbortError')status.textContent=location.href;
+  }
+});
+
+const archiveTools=document.querySelector('[data-archive-tools]');
+if(archiveTools){
+  const grid=document.querySelector('[data-archive-cards]');
+  const cards=Array.from(grid.children);
+  const query=archiveTools.querySelector('[data-archive-query]');
+  const sort=archiveTools.querySelector('[data-archive-sort]');
+  const more=document.querySelector('[data-archive-more]');
+  const none=document.querySelector('[data-archive-none]');
+  let limit=9;
+  const locale=document.documentElement.lang;
+  const date=card=>card.querySelector('time')?.dateTime||'';
+  function updateArchive(){
+    const term=query.value.trim().toLocaleLowerCase(locale);
+    const ordered=cards.slice();
+    if(sort.value!=='default')ordered.sort((a,b)=>sort.value==='newest'?date(b).localeCompare(date(a)):date(a).localeCompare(date(b)));
+    let total=0;
+    for(const card of ordered){
+      const matches=card.textContent.toLocaleLowerCase(locale).includes(term);
+      if(matches)total++;
+      card.hidden=!matches||total>limit;
+      grid.append(card);
+    }
+    more.hidden=total<=limit;
+    none.hidden=total!==0;
+  }
+  for(const control of [query,sort])control.addEventListener('input',()=>{limit=9;updateArchive();});
+  more.addEventListener('click',()=>{limit+=9;updateArchive();});
+  archiveTools.hidden=false;
+  updateArchive();
+}

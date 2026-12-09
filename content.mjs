@@ -25,17 +25,22 @@ const institutional = [
 ];
 export const config = {
   name:names.tr, nameEn:names.en, nameZh:names.zh, logo:'/dernek-logo.png', socials:{}, statistics:[], partners:[],
-  offices:[], fields:[], cooperation:null, opening:true, missing:'hide',
+  offices:[], fields:[
+    ['Kültürel İş Birliği','İki ülke halkları arasında kalıcı dostluk.','文化合作','促进两国人民长久友谊。','/faaliyetler','Cultural Cooperation','Lasting friendship between our communities.'],
+    ['Eğitim ve Akademi','Öğrenci değişimi ve ortak projeler.','教育与学术','学生交流与联合项目。','/faaliyetler','Education and Academia','Student exchanges and joint projects.'],
+    ['Ekonomik İş Birliği','Ticaret ve yatırım fırsatları.','经济合作','贸易与投资机遇。','/faaliyetler','Economic Cooperation','Trade and investment opportunities.'],
+    ['Bilim ve Teknoloji','Ortak araştırma ve inovasyon çalışmaları.','科学与技术','联合研究与创新。','/faaliyetler','Science and Technology','Joint research and innovation.']
+  ], cooperation:null, opening:true, missing:'hide',
   slides:[{
-    title:'Türkiye ve Çin arasında kalıcı dostluk', zh:'携手共建土中持久友谊', en:'Lasting friendship between Türkiye and China',
-    summary:'Kültür, eğitim, ekonomi, bilim ve teknoloji alanlarında iş birliği.',
+    title:'Türkiye ve Çin Arasında Kalıcı Dostluk', zh:'携手共建土中持久友谊', en:'Lasting friendship between Türkiye and China',
+    summary:'Kültür, eğitim, ekonomi, bilim ve teknoloji alanlarında iş birliğini güçlendiriyoruz.',
     summaryZh:'促进文化、教育、经济、科学与技术领域的合作。',
     summaryEn:'Cooperation in culture, education, economics, science and technology.',
-    image:'/dostluk.webp', href:'/baskanin-mesaji', active:true,
-    button:'Başkanın Mesajı →', buttonZh:'阅读主席致辞 →', buttonEn:'Read the President’s Message →'
+    image:'/ipekyolu-slider.webp', mobile:'/ipekyolu-slider-mobil.webp', href:'/biz-kimiz', href2:'/baskanin-mesaji', active:true,
+    button:'Derneğimiz Hakkında', buttonZh:'关于协会', buttonEn:'About the Association', button2:'Başkanın Mesajı', button2Zh:'主席致辞', button2En:'President’s Message'
   }],
   modules:['baskanin-mesaji','haberler','faaliyetler','biz-kimiz','galeri','ortaklar','duyurular'],
-  menu:[['/','Anasayfa','首页','Home'],['kurumsal','Kurumsal','机构介绍','About',institutional],['/faaliyetler',...kinds.faaliyetler],['/iletisim','İletişim','联系我们','Contact'],['/haberler',...kinds.haberler]],
+  menu:[['/','Anasayfa','首页','Home'],['kurumsal','Kurumsal','机构介绍','About',institutional],['/faaliyetler',...kinds.faaliyetler],['/haberler',...kinds.haberler],['/iletisim','İletişim','联系我们','Contact']],
   footer:[...institutional,['/iletisim','İletişim','联系我们','Contact'],['/kvkk','KVKK','个人数据保护','Personal data protection']],
   sitemap:true
 };

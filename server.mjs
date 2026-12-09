@@ -68,7 +68,7 @@ if(process.argv[2]==='user') {
   process.exit(0);
 }
 const cookie=(value,age)=>'session='+value+'; Path=/panel; HttpOnly; SameSite=Strict; Max-Age='+age+(secure?'; Secure':'');
-const files=new Map(Object.entries({'site.css':'text/css','opening.css':'text/css','site.js':'text/javascript','panel.js':'text/javascript','dostluk.webp':'image/webp','vakif-ornaments.svg':'image/svg+xml','vakif-flags.svg':'image/svg+xml','dernek-logo.png':'image/png','gamze-durmez.webp':'image/webp'}));
+const files=new Map(Object.entries({'site.css':'text/css','opening.css':'text/css','site.js':'text/javascript','panel.js':'text/javascript','dostluk.webp':'image/webp','ipekyolu-slider.webp':'image/webp','ipekyolu-slider-mobil.webp':'image/webp','bordo-desen.webp':'image/webp','vakif-ornaments.svg':'image/svg+xml','vakif-flags.svg':'image/svg+xml','dernek-logo.png':'image/png','gamze-durmez.webp':'image/webp'}));
 for(const file of camptonFiles) files.set(file,'font/woff2');
 const mime={png:'image/png',jpg:'image/jpeg',webp:'image/webp',gif:'image/gif',pdf:'application/pdf'};
 const content = ()=>all('SELECT * FROM records').map(row=>({...JSON.parse(row.json),id:row.id}));
@@ -378,7 +378,7 @@ async function panel(req,res,url,path,items,settings) {
 const server=createServer(async(req,res)=>{
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
-  res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' https:; style-src 'self'; frame-src https://www.youtube-nocookie.com; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'self'; img-src 'self' https:; style-src 'self' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-src https://www.youtube-nocookie.com https://www.google.com; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
   try {
     const url=new URL(req.url,origin);
     if(url.origin!==origin) fail(400,'Geçersiz adres.');

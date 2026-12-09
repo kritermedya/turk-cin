@@ -15,7 +15,7 @@ function write(name,content){
 }
 rmSync(output,{recursive:true,force:true});
 mkdirSync(output);
-for(const file of ['opening.css','site.js','dostluk.webp','vakif-ornaments.svg','vakif-flags.svg','dernek-logo.png','gamze-durmez.webp',...camptonFiles]){
+for(const file of ['opening.css','site.js','dostluk.webp','ipekyolu-slider.webp','ipekyolu-slider-mobil.webp','bordo-desen.webp','vakif-ornaments.svg','vakif-flags.svg','dernek-logo.png','gamze-durmez.webp',...camptonFiles]){
   cpSync(new URL(file,import.meta.url),new URL(file,output));
 }
 write('site.css',publicStyles());
