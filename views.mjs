@@ -185,7 +185,7 @@ export function render({path,zh=false,lang=zh?'zh':'tr',staticSite=false,items,s
     if(item.slug==='biz-kimiz'&&bodyText){
       const [intro,...sections]=bodyText.split(/\n\n(?=## )/);
       const [purpose,fields,method]=sections;
-      const topics=(fields||'').split(/\n\n(?=### )/);
+      const topics=(fields||'').split(/\n+(?=### )/);
       const heading=part=>part?.split('\n')[0].replace(/^#+ /,'')||'';
       const contents=part=>part?.split('\n').slice(1).join('\n').trim()||'';
       const principleLabels=t(['Karşılıklı saygı','Şeffaflık','Kapsayıcılık','Güvenilir bilgi paylaşımı'],['相互尊重','透明','包容','可靠的信息共享'],['Mutual respect','Transparency','Inclusion','Reliable information sharing']);
