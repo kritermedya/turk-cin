@@ -2,3 +2,5 @@
 data/
 node_modules/
 campton-*.woff2
+association-data/
+dist/

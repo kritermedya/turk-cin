@@ -86,7 +86,7 @@ for(const slider of document.querySelectorAll('[data-slider]')){
   let paused=motion.matches, hovering=false, focused=false;
   function schedule(){
     clearTimeout(timer);
-    if(!paused&&!hovering&&!focused&&!document.hidden)timer=setTimeout(()=>show(1),6000);
+    if(!paused&&!hovering&&!focused&&!document.hidden)timer=setTimeout(()=>show(1),Number(messages[active].dataset.duration)||6000);
   }
   function show(step){
     const previous=active;
