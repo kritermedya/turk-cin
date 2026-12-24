@@ -113,6 +113,21 @@ async function form(req,max=128_000) {
 }
 const text = (form,key)=>String(form.get(key)||'').trim();
 const validSlug = value=>/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value)&&value.length<=120;
+
+const makeSlug = title => String(title||'').toLocaleLowerCase('tr')
+  .replace(/ı/g,'i').replace(/ğ/g,'g').replace(/ü/g,'u').replace(/ş/g,'s').replace(/ö/g,'o').replace(/ç/g,'c')
+  .normalize('NFKD').replace(/[\u0300-\u036f]/g,'')
+  .replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,100).replace(/-+$/,'') || 'icerik';
+const freeSlug = (base,existingId,items) => {
+  const taken=slug=>reserved.has(slug)||items.some(row=>row.slug===slug&&row.id!==existingId)||Boolean(get('SELECT slug FROM aliases WHERE slug=?',slug));
+  const prefix=base.slice(0,100).replace(/-+$/,'');
+  if(!taken(prefix))return prefix;
+  for(let n=2;n<100000;n++){
+    const suffix='-'+n,candidate=prefix.slice(0,120-suffix.length).replace(/-+$/,'')+suffix;
+    if(!taken(candidate))return candidate;
+  }
+  fail(409,'Kullanılabilir bir kalıcı adres oluşturulamadı.');
+};
 const dateOk = value=>!value || (/^\d{4}-\d{2}-\d{2}$/.test(value)&&Number.isFinite(Date.parse(value))&&new Date(value).toISOString().startsWith(value));
 function mediaFile(bytes) {
   if(bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex'))) return 'png';
@@ -335,9 +350,12 @@ async function panel(req,res,url,path,items,settings) {
         if(!Number.isFinite(timestamp))fail(400,'Planlanan yayın zamanı geçersiz.');
         item.publishAt=new Date(timestamp).toISOString();
       }
+      if(!existing && ['haberler','faaliyetler'].includes(item.kind) && item.title) {
+        item.slug=freeSlug(validSlug(item.slug)?item.slug:makeSlug(item.title),null,items);
+      }
       if(!Object.hasOwn(kinds,item.kind)||!validSlug(item.slug)||reserved.has(item.slug)||!item.title||!Object.hasOwn(statusLabels,item.status)||![item.date,item.eventDate,item.endDate].every(dateOk)||item.status==='scheduled'&&!item.publishAt)fail(400,'Tür, adres, başlık, yayın durumu veya tarih geçersiz.');
       if(existing&&existing.kind!==item.kind) fail(400,'Kayıt türü oluşturulduktan sonra değiştirilemez.');
-      if(items.some(row=>row.slug===item.slug&&row.id!==existing?.id)||get('SELECT slug FROM aliases WHERE slug=?',item.slug)) fail(409,'Bu kalıcı adres kullanılıyor.');
+      if(items.some(row=>row.slug===item.slug&&row.id!==existing?.id)||get('SELECT slug FROM aliases WHERE slug=?',item.slug)) fail(409,'Bu kalıcı adres kullanılıyor. Farklı bir adres girin.');
       const checked = ['image','link','ogImage','video','fullImage','map','attachment','registration','social','signedImage','canonical','canonicalZh','canonicalEn'].every(key=>!item[key]||safe(item[key]));
       if(!checked) fail(400,'Geçerli bir görsel veya bağlantı adresi girin.');
       item.photos=text(fields,'photos').split('\n').filter(line=>line.trim()).map(line=>{
